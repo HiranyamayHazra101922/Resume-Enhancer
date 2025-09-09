@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Career & Resume Analyzer</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- GSAP Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <!-- External Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.17/mammoth.browser.min.js"></script>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <header class="navbar">
+        <h1><i class="fas fa-brain"></i> Career Analyzer</h1>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Hero Section -->
+        <section class="hero">
+            <h2>AI-Powered Career & Resume Insights</h2>
+            <p>Upload your resume and get skill gap analysis, ATS score, and career recommendations instantly.</p>
+        </section>
+
+        <div class="content-container">
+            <!-- Upload Section -->
+            <section class="upload-section">
+                <div class="upload-box">
+                    <h3><i class="fas fa-file-upload"></i> Upload Your Resume</h3>
+
+                    <div class="file-upload-wrapper">
+                        <div class="file-upload-label">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <h4>Drag & Drop or Click to Upload</h4>
+                            <p>Supports PDF, DOC, DOCX, TXT (Max 5MB)</p>
+                        </div>
+                        <input type="file" id="resumeUpload" accept=".pdf,.doc,.docx,.txt">
+                    </div>
+
+                    <button class="upload-button" onclick="handleUpload()">
+                        <i class="fas fa-chart-line"></i> Analyze Resume
+                    </button>
+
+                    <div id="loading" style="display: none; margin-top: 15px;">
+                        <div class="loading-container">
+                            <div class="loading-dots">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+                            <p>Processing your resume...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Chatbot Section -->
+            <section class="chatbot-section">
+                <div class="chatbot-container">
+                    <h3><i class="fas fa-robot"></i> Career Assistant</h3>
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message bot-message">
+                            Hi there! I'm your AI career assistant. Upload your resume or ask me questions about career paths, skills development, or job market trends.
+                        </div>
+                    </div>
+                    <div class="chat-input">
+                        <input type="text" id="userInput" placeholder="Ask about careers, skills, or jobs..." onkeypress="if(event.key==='Enter') sendMessage()">
+                        <button onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>© 2025 Career Analyzer | Powered by AI</p>
+            <div class="social-icons">
+                <a href="https://github.com/HiranyamayHazra101922/Student-Performance-ETL-Dashboard/tree/main" target="_blank" aria-label="GitHub">
+                    <i class="fab fa-github"></i>
+                </a>
+                <a href="https://www.linkedin.com/in/hiranyamay-hazra-0975161a1" target="_blank" aria-label="LinkedIn">
+                    <i class="fab fa-linkedin"></i>
+                </a>
+                <a href="https://www.meta.com" target="_blank" aria-label="Meta">
+                    <i class="fab fa-meta"></i>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script src="api-chat.js"></script>
+    <script>
+        // Initialize GSAP animations when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // ===================== INDEX PAGE ANIMATIONS =====================
+            if (document.querySelector(".hero")) {
+                gsap.fromTo(".hero h2", {
+                    opacity: 0,
+                    y: 50
+                }, {
+                    opacity: 1,
+                    y: 0,
+                    duration: 1.2,
+                    ease: "power3.out"
+                });
+
+                gsap.fromTo(".hero p", {
+                    opacity: 0,
+                    y: 30
+                }, {
+                    opacity: 1,
+                    y: 0,
+                    duration: 1,
+                    delay: 0.5,
+                    ease: "power3.out"
+                });
+
+                gsap.fromTo(".upload-box", {
+                    opacity: 0,
+                    y: 50
+                }, {
+                    opacity: 1,
+                    y: 0,
+                    duration: 1,
+                    delay: 1,
+                    ease: "power3.out"
+                });
+
+                gsap.fromTo(".chatbot-container", {
+                    opacity: 0,
+                    y: 50
+                }, {
+                    opacity: 1,
+                    y: 0,
+                    duration: 1,
+                    delay: 1.5,
+                    ease: "power3.out"
+                });
+
+                // Register ScrollTrigger plugin
+                gsap.registerPlugin(ScrollTrigger);
+
+                gsap.fromTo(".footer", {
+                    opacity: 0,
+                    y: 30
+                }, {
+                    opacity: 1,
+                    y: 0,
+                    duration: 1,
+                    ease: "power3.out",
+                    // 👇 Important: don't apply the "from" state until the trigger actually fires
+                    immediateRender: false,
+                    scrollTrigger: {
+                        trigger: ".footer",
+                        start: "top 80%",
+                        toggleActions: "play none none none"
+                    }
+                });
+
+            }
+        });
+    </script>
+</body>
+
+</html>

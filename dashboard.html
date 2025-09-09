@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Analyzer Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- GSAP Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <header class="navbar">
+        <h1><i class="fas fa-chart-line"></i> Career Insights Dashboard</h1>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="dashboard">
+        <div class="left-column">
+            <!-- Resume ATS Score -->
+            <section class="card ats-score">
+                <h2><i class="fas fa-star"></i> ATS Resume Score</h2>
+                <div class="progress-container">
+                    <div id="progressBar" class="progress-bar">0%</div>
+                </div>
+                <p id="resumeScore" style="margin-top: 10px; font-weight: bold;">Loading...</p>
+                <div id="scoreFeedback"></div>
+            </section>
+
+            <!-- Skills Extracted -->
+            <section class="card">
+                <h2><i class="fas fa-tools"></i> Skills Identified</h2>
+                <ul id="skillList"></ul>
+            </section>
+
+            <!-- Career Recommendations -->
+            <section class="card">
+                <h2><i class="fas fa-briefcase"></i> Career Recommendations</h2>
+                <div id="careerList"></div>
+            </section>
+
+            <!-- Back Button -->
+            <section class="card" style="text-align: center;">
+                <a href="index.html" class="back-button"><i class="fas fa-arrow-left"></i> Analyze Another Resume</a>
+            </section>
+        </div>
+
+        <!-- Chatbot Section -->
+        <section class="card chatbot-container">
+            <h2><i class="fas fa-robot"></i> Career Assistant</h2>
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot-message">
+                    Hello! I can help you understand your resume analysis and provide personalized career advice.
+                </div>
+                <div class="message bot-message">
+                    Ask me about:
+                    <ul>
+                        <li>How to improve your resume</li>
+                        <li>Career paths that match your skills</li>
+                        <li>Skills you should develop</li>
+                        <li>Job market trends</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="userInput" placeholder="Ask about your career...">
+                <button onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>© 2025 Career Analyzer | Powered by AI</p>
+            <div class="social-icons">
+                <a href="https://github.com/HiranyamayHazra101922/Student-Performance-ETL-Dashboard/tree/main" target="_blank" aria-label="GitHub">
+                    <i class="fab fa-github"></i>
+                </a>
+                <a href="https://www.linkedin.com/in/hiranyamay-hazra-0975161a1" target="_blank" aria-label="LinkedIn">
+                    <i class="fab fa-linkedin"></i>
+                </a>
+                <a href="https://www.meta.com" target="_blank" aria-label="Meta">
+                    <i class="fab fa-meta"></i>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Load Dashboard Data
+        document.addEventListener("DOMContentLoaded", () => {
+            const data = JSON.parse(localStorage.getItem("resumeData"));
+            if (!data) {
+                document.getElementById("resumeScore").innerText = "No resume data found. Please upload a resume first.";
+                return;
+            }
+
+            // Progress Bar for ATS Score
+            const score = data.atsScore || 0;
+            const progressBar = document.getElementById("progressBar");
+
+            // Animate progress bar
+            setTimeout(() => {
+                progressBar.style.width = score + "%";
+                progressBar.innerText = score + "%";
+            }, 100);
+
+            // Set score text with color coding
+            const scoreElement = document.getElementById("resumeScore");
+            scoreElement.innerText = "Your ATS Score: " + score + "/100";
+
+            if (score >= 80) {
+                scoreElement.className = "score-excellent";
+                document.getElementById("scoreFeedback").innerHTML = "<p><i class='fas fa-check-circle'></i> Excellent! Your resume is well-optimized for ATS systems.</p>";
+            } else if (score >= 60) {
+                scoreElement.className = "score-good";
+                document.getElementById("scoreFeedback").innerHTML = "<p><i class='fas fa-info-circle'></i> Good resume, but there's room for improvement in ATS optimization.</p>";
+            } else {
+                scoreElement.className = "score-poor";
+                document.getElementById("scoreFeedback").innerHTML = "<p><i class='fas fa-exclamation-circle'></i> Your resume needs significant improvements to perform well in ATS systems.</p>";
+            }
+
+            // Skills List
+            if (document.getElementById("skillList")) {
+                const skills = data.extracted_skills || [];
+                if (skills.length > 0) {
+                    document.getElementById("skillList").innerHTML =
+                        skills.map(skill => `<li>${skill}</li>`).join('');
+                } else {
+                    document.getElementById("skillList").innerHTML =
+                        "<li>No skills detected. Your resume may not be in a parsable format.</li>";
+                }
+            }
+
+            // Career Recommendations
+            if (document.getElementById("careerList")) {
+                const careerList = document.getElementById("careerList");
+                const careers = data.career_matches || [];
+
+                if (careers.length > 0) {
+                    careerList.innerHTML = '';
+                    careers.forEach(c => {
+                        const div = document.createElement("div");
+                        div.className = "career-item";
+
+                        let missingText = "None";
+                        if (c.missing && c.missing.length > 0) {
+                            missingText = c.missing.join(", ");
+                        }
+
+                        div.innerHTML = `<strong>${c.career}</strong> - ${c.score}% match<br>
+                              <span style="font-size: 0.9em;">Missing Skills: ${missingText}</span>`;
+                        careerList.appendChild(div);
+                    });
+                } else {
+                    careerList.innerHTML = '<p>No career recommendations available. Skills may not have been detected.</p>';
+                }
+            }
+
+            // Store resume data for chatbot
+            window.resumeData = data;
+
+            // Initialize GSAP animations for dashboard
+            initDashboardAnimations();
+        });
+
+        function initDashboardAnimations() {
+            // ===================== DASHBOARD PAGE ANIMATIONS =====================
+            if (document.querySelector(".dashboard")) {
+                gsap.fromTo(".ats-score", {
+                    scale: 0,
+                    opacity: 0
+                }, {
+                    scale: 1,
+                    opacity: 1,
+                    duration: 1,
+                    ease: "elastic.out(1, 0.5)"
+                });
+
+                gsap.fromTo(".card", {
+                    opacity: 0,
+                    y: 50
+                }, {
+                    opacity: 1,
+                    y: 0,
+                    duration: 1,
+                    stagger: 0.3,
+                    ease: "power3.out"
+                });
+
+                // Register ScrollTrigger plugin
+                gsap.registerPlugin(ScrollTrigger);
+
+                gsap.fromTo(".footer", {
+                    opacity: 0,
+                    y: 30
+                }, {
+                    opacity: 1,
+                    y: 0,
+                    duration: 1,
+                    scrollTrigger: {
+                        trigger: ".footer",
+                        start: "top 80%",
+                        toggleActions: "play none none none"
+                    }
+                });
+            }
+        }
+    </script>
+    <script src="script.js"></script>
+    <script src="api-chat.js"></script>
+</body>
+
+</html>
